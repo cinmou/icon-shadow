@@ -700,32 +700,14 @@ public enum FolderIconRenderer {
         let styleCenterY = settings.style == .appLogo ? base.appLogoCenterY : base.opticalCenterY
         let centerY = (1024.0 - styleCenterY) - settings.vertical
 
-        let bounds = settings.trimTransparentEdges
-            ? source.artworkBounds
-            : CGRect(x: 0, y: 0, width: source.width, height: source.height)
         let targetEdge = 1024.0 * settings.scale / 100.0
-        let factor = targetEdge / max(bounds.width, bounds.height)
-        let contentW = bounds.width * factor
-        let contentH = bounds.height * factor
-        let contentRect = CGRect(
-            x: centerX - contentW / 2.0,
-            y: centerY - contentH / 2.0,
-            width: contentW,
-            height: contentH
-        )
-        let artworkRect = CGRect(
-            x: contentRect.minX - bounds.minX * factor,
-            y: contentRect.minY - bounds.minY * factor,
-            width: Double(source.width) * factor,
-            height: Double(source.height) * factor
-        )
-
+        let center = CGPoint(x: centerX, y: centerY)
         switch settings.style {
         case .appLogo:
             try drawAppLogo(
                 source: source,
-                contentRect: contentRect,
-                artworkRect: artworkRect,
+                center: center,
+                targetEdge: targetEdge,
                 settings: settings,
                 size: size,
                 ratio: ratio,
@@ -735,8 +717,7 @@ public enum FolderIconRenderer {
             try drawEmbossed(
                 source: source,
                 base: base,
-                centerX: centerX,
-                centerY: centerY,
+                center: center,
                 targetEdge: targetEdge,
                 settings: settings,
                 size: size,
@@ -852,8 +833,8 @@ public enum FolderIconRenderer {
 
     private static func drawAppLogo(
         source: IconSource,
-        contentRect: CGRect,
-        artworkRect: CGRect,
+        center: CGPoint,
+        targetEdge: Double,
         settings: FolderSettings,
         size: Int,
         ratio: Double,
@@ -862,11 +843,13 @@ public enum FolderIconRenderer {
         let fullRect = CGRect(x: 0, y: 0, width: 1024, height: 1024)
         let layerCtx = try IconRenderer.context(size)
         layerCtx.scaleBy(x: ratio, y: ratio)
+        let placement = try source.placement(of: source.image, bounds: source.bounds(trim: settings.trimTransparentEdges),
+                                             center: center, edge: targetEdge)
         if settings.roundLogoCorners {
-            let mask = try IconRenderer.maskImage(in: contentRect, size: size)
+            let mask = try IconRenderer.maskImage(in: placement.content, size: size)
             layerCtx.clip(to: fullRect, mask: mask)
         }
-        layerCtx.draw(source.image, in: artworkRect)
+        layerCtx.draw(placement.image, in: placement.artwork)
         guard let logoLayer = layerCtx.makeImage() else { throw IconError.renderingFailed }
 
         // Skip adding a synthetic contact shadow when the source icon already carries a baked-in exterior
@@ -898,8 +881,7 @@ public enum FolderIconRenderer {
     private static func drawEmbossed(
         source: IconSource,
         base: FolderBaseMetrics,
-        centerX: Double,
-        centerY: Double,
+        center: CGPoint,
         targetEdge: Double,
         settings: FolderSettings,
         size: Int,
@@ -915,34 +897,15 @@ public enum FolderIconRenderer {
 
         // Re-measure extracted silhouette bounds when trimming is enabled so inner glyphs extracted from
         // padded .app plates fill the folder front pocket cleanly at the chosen scale.
-        let effectiveBounds: CGRect
-        if settings.trimTransparentEdges,
+        var bounds = source.bounds(trim: settings.trimTransparentEdges)
+        if source.width == source.height, settings.trimTransparentEdges,
            let extracted = try? IconRenderer.alphaBounds(maskSource, threshold: 48) {
-            effectiveBounds = extracted
-        } else if settings.trimTransparentEdges {
-            effectiveBounds = source.artworkBounds
-        } else {
-            effectiveBounds = CGRect(x: 0, y: 0, width: maskSource.width, height: maskSource.height)
+            bounds = extracted
         }
-        let factor = targetEdge / max(effectiveBounds.width, effectiveBounds.height)
-        let contentW = effectiveBounds.width * factor
-        let contentH = effectiveBounds.height * factor
-        let contentRect = CGRect(
-            x: centerX - contentW / 2.0,
-            y: centerY - contentH / 2.0,
-            width: contentW,
-            height: contentH
-        )
-        let artworkRect = CGRect(
-            x: contentRect.minX - effectiveBounds.minX * factor,
-            y: contentRect.minY - effectiveBounds.minY * factor,
-            width: Double(maskSource.width) * factor,
-            height: Double(maskSource.height) * factor
-        )
-
+        let placement = try source.placement(of: maskSource, bounds: bounds, center: center, edge: targetEdge)
         let glyphCtx = try IconRenderer.context(size)
         glyphCtx.scaleBy(x: ratio, y: ratio)
-        glyphCtx.draw(maskSource, in: artworkRect)
+        glyphCtx.draw(placement.image, in: placement.artwork)
         guard let glyphMask = glyphCtx.makeImage() else { throw IconError.renderingFailed }
 
         let glyphCI = CIImage(cgImage: glyphMask)

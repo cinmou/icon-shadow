@@ -99,6 +99,7 @@ final class EditorModel {
     }
 
     @ObservationIgnored weak var undoManager: UndoManager?
+    private var cropStart: CGFloat?
     private var dragStart: EditorParameters?
     private static let libraryKey = "IconShadow.presets.v1"
     private var library: [String: [String: EditorParameters]] = [:]
@@ -223,6 +224,7 @@ final class EditorModel {
     func clearImage() {
         guard canClearImage else { return }
         undoManager?.removeAllActions(withTarget: self)
+        cropStart = nil
         loadID = UUID()
         switch mode {
         case .appIcon:
@@ -273,6 +275,7 @@ final class EditorModel {
     func switchMode(_ newMode: EditorMode) {
         guard mode != newMode else { return }
         setAdjusting(false)
+        endCrop()
         mode = newMode
         if newMode == .folder {
             ensureFolderBase()
@@ -407,6 +410,7 @@ final class EditorModel {
                 }
                 guard loadID == id else { return }
                 let baseName = url.deletingPathExtension().lastPathComponent
+                cropStart = nil
                 source = loaded; filename = baseName.isEmpty ? "Icon" : baseName
                 folderUsesEmpty = false
                 undoManager?.removeAllActions(withTarget: self)
@@ -426,6 +430,43 @@ final class EditorModel {
                 if hasCanvasContent, output == nil { updatePreview() }
             }
         }
+    }
+
+    var cropTravel: CGSize {
+        guard let source, source.width != source.height, hasCanvasContent, !loading,
+              mode == .appIcon || !folderUsesEmpty else { return .zero }
+        let bounds = source.bounds(trim: mode == .appIcon ? settings.trimTransparentEdges : folderSettings.trimTransparentEdges)
+        let scale = mode == .appIcon ? settings.scale : folderSettings.scale
+        let side = min(bounds.width, bounds.height)
+        return CGSize(width: (bounds.width - side) / side * scale / 100,
+                      height: (bounds.height - side) / side * scale / 100)
+    }
+
+    func dragCrop(_ translation: CGSize, edge: CGFloat) {
+        let travel = cropTravel
+        guard travel != .zero, let source else { return }
+        if cropStart == nil { cropStart = source.cropPosition }
+        let offset = travel.width > 0 ? translation.width / travel.width : translation.height / travel.height
+        moveCrop(to: min(1, max(0, (cropStart ?? source.cropPosition) - offset / edge)))
+    }
+
+    func endCrop() {
+        guard let start = cropStart else { return }
+        cropStart = nil
+        if start != source?.cropPosition { registerCropUndo(start) }
+        updatePreview()
+    }
+
+    private func registerCropUndo(_ position: CGFloat) {
+        undoManager?.registerUndo(withTarget: self) { $0.moveCrop(to: position) }
+        undoManager?.setActionName(String(localized: "Crop"))
+    }
+
+    private func moveCrop(to position: CGFloat) {
+        guard let current = source?.cropPosition, current != position else { return }
+        if cropStart == nil { registerCropUndo(current) }
+        source?.cropPosition = position
+        updatePreview()
     }
 
     func setAdjusting(_ value: Bool) {
@@ -478,7 +519,7 @@ final class EditorModel {
                 let revision = renderRevision
                 let currentLoadID = loadID
                 let currentMode = mode
-                let size = isAdjusting ? 512 : 1024
+                let size = isAdjusting || cropStart != nil ? 512 : 1024
                 do {
                     let image = try await Task.detached(priority: .userInitiated) {
                         try autoreleasepool { try request.render(size: size) }

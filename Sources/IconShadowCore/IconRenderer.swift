@@ -63,6 +63,32 @@ public struct IconSource: Sendable {
     public let hasExteriorShadow: Bool
     public var width: Int { image.width }
     public var height: Int { image.height }
+    var cropPosition: CGFloat = 0.5
+
+    func bounds(trim: Bool) -> CGRect {
+        trim ? artworkBounds : CGRect(x: 0, y: 0, width: width, height: height)
+    }
+
+    func placement(of pixels: CGImage, bounds: CGRect, center: CGPoint, edge: CGFloat) throws
+        -> (image: CGImage, content: CGRect, artwork: CGRect) {
+        if width != height {
+            let side = min(bounds.width, bounds.height)
+            // CGImage crops from the top left, while artworkBounds uses a bottom-left origin.
+            let crop = CGRect(x: bounds.minX + ((bounds.width - side) * cropPosition).rounded(),
+                              y: CGFloat(height) - bounds.maxY + ((bounds.height - side) * cropPosition).rounded(),
+                              width: side, height: side)
+            guard let image = pixels.cropping(to: crop) else { throw IconError.renderingFailed }
+            let tile = CGRect(x: center.x - edge / 2, y: center.y - edge / 2, width: edge, height: edge)
+            return (image, tile, tile)
+        }
+        let factor = edge / max(bounds.width, bounds.height)
+        let content = CGRect(x: center.x - bounds.width * factor / 2, y: center.y - bounds.height * factor / 2,
+                             width: bounds.width * factor, height: bounds.height * factor)
+        let artwork = CGRect(x: content.minX - bounds.minX * factor, y: content.minY - bounds.minY * factor,
+                             width: CGFloat(width) * factor, height: CGFloat(height) * factor)
+        return (pixels, content, artwork)
+    }
+
     public init(image: CGImage) throws {
         guard image.width <= 8192, image.height <= 8192 else { throw IconError.oversizedImage }
         self.image = image
@@ -257,24 +283,17 @@ public enum IconRenderer {
         let ctx = try context(size)
         let ratio = Double(size) / 1024
         ctx.scaleBy(x: ratio, y: ratio)
-        let bounds = settings.trimTransparentEdges ? source.artworkBounds :
-            CGRect(x: 0, y: 0, width: source.width, height: source.height)
-        let edge = 1024 * settings.scale / 100
-        let factor = edge / max(bounds.width, bounds.height)
-        let content = CGRect(x: 512 + settings.horizontal - bounds.width * factor / 2,
-                             y: 512 - settings.vertical - bounds.height * factor / 2,
-                             width: bounds.width * factor, height: bounds.height * factor)
-        let artwork = CGRect(x: content.minX - bounds.minX * factor,
-                             y: content.minY - bounds.minY * factor,
-                             width: Double(source.width) * factor, height: Double(source.height) * factor)
+        let placement = try source.placement(of: source.image, bounds: source.bounds(trim: settings.trimTransparentEdges),
+                                             center: CGPoint(x: 512 + settings.horizontal, y: 512 - settings.vertical),
+                                             edge: 1024 * settings.scale / 100)
         // Clip only the artwork, then cast a shadow from its final alpha (including holes).
         let layerContext = try context(size)
         layerContext.scaleBy(x: ratio, y: ratio)
         if settings.fitToMask {
-            let nativeMask = try maskImage(in: content, size: size)
+            let nativeMask = try maskImage(in: placement.content, size: size)
             layerContext.clip(to: CGRect(x: 0, y: 0, width: 1024, height: 1024), mask: nativeMask)
         }
-        layerContext.draw(source.image, in: artwork)
+        layerContext.draw(placement.image, in: placement.artwork)
         guard let layer = layerContext.makeImage() else { throw IconError.renderingFailed }
         if settings.shadowOpacity > 0 {
             let zero = CIVector(x: 0, y: 0, z: 0, w: 0)

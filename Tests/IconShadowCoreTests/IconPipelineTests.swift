@@ -106,7 +106,8 @@ final class IconPipelineTests: XCTestCase {
             let bounds = try IconRenderer.alphaBounds(output)
             XCTAssertEqual(bounds.midX, 512, accuracy: 1)
             XCTAssertEqual(bounds.midY, 512, accuracy: 1)
-            XCTAssertEqual(bounds.width / bounds.height, rect.width / rect.height, accuracy: 0.01)
+            XCTAssertEqual(bounds.width, 824, accuracy: 1)
+            XCTAssertEqual(bounds.height, 824, accuracy: 1)
             let bytes = try XCTUnwrap(output.dataProvider?.data) as Data
             let corner = (Int(bounds.minY) + 5) * output.bytesPerRow + (Int(bounds.minX) + 5) * 4
             XCTAssertEqual(bytes[corner + 3], 0)

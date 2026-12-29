@@ -167,7 +167,12 @@ struct ContentView: View {
                                     preview(original, label: "Original", edge: previewEdge(geo.size))
                                 }
                                 if let output = model.output {
-                                    preview(output, label: "Processed", edge: previewEdge(geo.size))
+                                    let edge = previewEdge(geo.size)
+                                    preview(output, label: "Processed", edge: edge)
+                                        .contentShape(Rectangle())
+                                        .gesture(DragGesture(minimumDistance: 2)
+                                            .onChanged { model.dragCrop($0.translation, edge: edge) }
+                                            .onEnded { _ in model.endCrop() })
                                 }
                             }.padding(20)
                         } else {
@@ -196,6 +201,9 @@ struct ContentView: View {
             Divider()
             HStack(spacing: 8) {
                 if model.rendering { ProgressView().controlSize(.mini) }
+                if model.cropTravel != .zero {
+                    Label("Drag to crop", systemImage: model.cropTravel.width > 0 ? "arrow.left.and.right" : "arrow.up.and.down")
+                }
                 Text(model.status).lineLimit(1).truncationMode(.middle)
                 Spacer()
                 if model.hasCanvasContent { Text("1024 × 1024").monospacedDigit() }
