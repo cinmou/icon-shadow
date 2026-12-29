@@ -30,7 +30,7 @@
 Icon Shadow is a native macOS 14+ utility (Apple silicon & Intel) for crafting replacement app and folder icons — everything runs locally in the App Sandbox with no uploads.
 
 - **App icons**: calibrated macOS 26 & 27 drop shadows (824 px artwork on a 1024 px canvas, 25% opacity, 15 px blur, 8 px offset), continuous-corner masking, transparent-edge trimming, and drag-to-reframe square cropping.
-- **Folder icons**: pixel-exact Finder folder colors via `QLThumbnailGenerator`, custom Color Wheel, optional white paper sheet, plus full-color **App Logo** badges (`480 px` / `47%`) and 3-layer **Embossed** glyphs with macOS Vision subject cutout.
+- **Folder icons**: pixel-exact Finder folder colours via `QLThumbnailGenerator`, custom Colour Wheel, optional white paper sheet, plus full-colour **App Logo** badges (`480 px` / `47%`) and 3-layer **Embossed** glyphs with macOS Vision subject cutout.
 - **Preview & presets**: original/processed comparison, 16 / 32 / 64 / 128 pt size strip, Auto / Light / Dark preview backgrounds, undo/redo (`⌘Z` / `⇧⌘Z`), and per-mode saved presets.
 - **Import & export**: drop images (PNG, ICNS, JPEG, TIFF, HEIC, GIF, BMP, ICO, WebP, SVG, PDF), `.app` bundles, or Icon Composer `.icon` packages; copy 1024 × 1024 PNG (`⇧⌘C`), export PNG (`⇧⌘E`) or multi-resolution ICNS (`⌘E`), or apply directly to any folder (`⇧⌘A`).
 
@@ -41,7 +41,7 @@ Icon Shadow is a native macOS 14+ utility (Apple silicon & Intel) for crafting r
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/folder-en.png" width="960" alt="Folder Icon mode: custom macOS folder icon with native Finder colors and App Logo badge" />
+  <img src="docs/screenshots/folder-en.png" width="960" alt="Folder Icon mode: custom macOS folder icon with native Finder colours and App Logo badge" />
 </p>
 
 ## Usage
@@ -64,11 +64,11 @@ swift test
 open 'build/Icon Shadow.app'
 ```
 
-- [CHANGELOG.md](CHANGELOG.md) · [Releasing & notarization](docs/Releasing.md) · [Editable app icon](Artwork/IconShadow.icon)
+- [CHANGELOG.md](CHANGELOG.md) · [Releasing & notarisation](docs/Releasing.md) · [Editable app icon](Artwork/IconShadow.icon)
 
-Built with Swift 6, SwiftUI, AppKit, Core Graphics, Core Animation, Core Image, and Vision, with in-process ICNS encoding under the App Sandbox. Localized in English and Simplified Chinese.
+Built with Swift 6, SwiftUI, AppKit, Core Graphics, Core Animation, Core Image, and Vision, with in-process ICNS encoding under the App Sandbox. Localised in English and Simplified Chinese.
 
-## Acknowledgments
+## Acknowledgements
 
 Workflow, packaging, and rendering references from [macOSicons Icon Toolkit](https://macosicons.com/editor/toolkit), [macicon](https://github.com/DarkRader/macicon), and [iccir’s macOS icon templates](https://gist.github.com/iccir/053ebec1ad3a53fad3dbfbf76743ea94).
 
