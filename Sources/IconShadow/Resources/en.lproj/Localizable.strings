@@ -53,10 +53,10 @@
 "Both versions use the same measured static outline and shadow. Glass materials are already baked into your artwork." = "Both versions use the same measured static outline and shadow. Glass materials are already baked into your artwork.";
 "Switch to Light Background" = "Switch to Light Background";
 "Switch to Dark Background" = "Switch to Dark Background";
-"Image or App" = "Image or App";
-"Drop an Image or App" = "Drop an Image or App";
+"Image, App, or .icon" = "Image, App, or .icon";
+"Drop an Image, App, or .icon" = "Drop an Image, App, or .icon";
 "Images or .app" = "Images or .app";
-"Open Image or App (⌘O)" = "Open Image or App (⌘O)";
+"Open Image, App, or .icon (⌘O)" = "Open Image, App, or .icon (⌘O)";
 "Choose a supported image or macOS application." = "Choose a supported image or macOS application.";
 "Could not apply the icon to this folder. Check folder permissions." = "Could not apply the icon to this folder. Check folder permissions.";
 "Mode" = "Mode";
@@ -99,7 +99,7 @@
 "Use Symbol" = "Use Symbol";
 "Show Paper Sheet" = "Show Paper Sheet";
 "Show a white paper sheet tucked inside the folder, matching non-empty macOS folders." = "Show a white paper sheet tucked inside the folder, matching non-empty macOS folders.";
-"Drop Image or App" = "Drop Image or App";
+"Drop Image, App, or .icon" = "Drop Image, App, or .icon";
 "Reset" = "Reset";
 "Scale" = "Scale";
 "X" = "X";
@@ -152,3 +152,4 @@
 "This name is already in use." = "This name is already in use.";
 "Drag to crop" = "Drag to crop";
 "Crop" = "Crop";
+"Quick Look couldn’t preview this .icon file. Export a PNG from Icon Composer and open it here." = "Quick Look couldn’t preview this .icon file. Export a PNG from Icon Composer and open it here.";

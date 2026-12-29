@@ -17,6 +17,7 @@ Drop in an image or a macOS application, adjust the icon’s size and shadow, an
 
 ## Features
 
+- Drop an Icon Composer `.icon` package to use its flattened Quick Look preview. If the system cannot preview it, export a PNG from Icon Composer first.
 - **App Icon mode:** Add calibrated macOS drop shadows, continuous-corner masking, and automatic transparent-edge trimming to images or `.app` icons.
 - **Folder Icon mode:** Create custom macOS folder icons with full-color **App Logo** badges (calibrated to Apple's `480 px` / `47%` ratio) or native 3-layer **Embossed** glyphs with macOS Vision smart subject cutouts from any image or `.app`.
 - **Native folder colors & paper sheet:** Pixel-exact Finder colors (Default, Red, Orange, Yellow, Green, Blue, Purple, Gray) rendered directly via `QLThumbnailGenerator`, a custom Color Wheel, and an optional white paper sheet matching non-empty macOS folders.

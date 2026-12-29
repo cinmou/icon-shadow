@@ -177,7 +177,7 @@ struct ContentView: View {
                             }.padding(20)
                         } else {
                             ContentUnavailableView {
-                                Label("Drop Image or App", systemImage: "square.dashed")
+                                Label("Drop Image, App, or .icon", systemImage: "square.dashed")
                             } actions: {
                                 Button("Open…") { model.open() }.keyboardShortcut("o")
                             }
@@ -217,7 +217,7 @@ struct ContentView: View {
             ToolbarItem(placement: .navigation) {
                 Button("Open…", systemImage: "folder") { model.open() }
                     .labelStyle(.iconOnly)
-                    .help("Open Image or App (⌘O)").disabled(model.loading)
+                    .help("Open Image, App, or .icon (⌘O)").disabled(model.loading)
             }
             ToolbarItem(placement: .navigation) {
                 Button {
@@ -270,11 +270,11 @@ struct ContentView: View {
         }
         .onChange(of: undoManager, initial: true) { model.undoManager = undoManager }
         .onChange(of: model.mode) { colorPanelBridge.unbind() }
-        .dropDestination(for: URL.self) { urls, _ in
-            guard let url = urls.first(where: \.isFileURL) else { return false }
-            model.load(url)
+        .onDrop(of: [.fileURL], isTargeted: $targeted) { providers in
+            guard let provider = providers.first else { return false }
+            model.loadDrop(provider)
             return true
-        } isTargeted: { targeted = $0 }
+        }
         .alert("Unable to Complete the Operation", isPresented: Binding(get: { model.error != nil }, set: { if !$0 { model.error = nil } })) {
             Button("OK", role: .cancel) { model.error = nil }
         } message: { Text(model.error ?? "") }

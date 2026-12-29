@@ -153,7 +153,7 @@ final class EditorModel {
     var loading = false
     var rendering = false
     var error: String?
-    var status = String(localized: "Image or App")
+    var status = String(localized: "Image, App, or .icon")
     private var renderTask: Task<Void, Never>?
     private var loadID = UUID()
     private var loadingURL: URL?
@@ -231,7 +231,7 @@ final class EditorModel {
             source = nil
             filename = ""
             output = nil
-            status = String(localized: "Image or App")
+            status = String(localized: "Image, App, or .icon")
         case .folder:
             source = nil
             filename = ""
@@ -287,7 +287,7 @@ final class EditorModel {
                 updatePreview()
             } else {
                 output = nil
-                status = String(localized: "Image or App")
+                status = String(localized: "Image, App, or .icon")
             }
         }
         savePreferences()
@@ -354,7 +354,7 @@ final class EditorModel {
 
     func open() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = IconRenderer.supportedImageTypes + NativeIconImporter.vectorTypes + [.applicationBundle]
+        panel.allowedContentTypes = IconRenderer.supportedImageTypes + NativeIconImporter.vectorTypes + [.applicationBundle, NativeIconImporter.composerType]
         panel.treatsFilePackagesAsDirectories = false
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
@@ -389,17 +389,31 @@ final class EditorModel {
         }
     }
 
+    func loadDrop(_ provider: NSItemProvider) {
+        _ = provider.loadObject(ofClass: URL.self) { url, error in
+            Task { @MainActor in
+                guard let url, url.isFileURL else {
+                    self.error = (error ?? IconError.invalidImage).localizedDescription
+                    return
+                }
+                self.load((url as NSURL).filePathURL ?? url)
+            }
+        }
+    }
+
     func load(_ url: URL) {
         let standardized = url.standardizedFileURL
         if loading, loadingURL == standardized { return }
         let id = UUID(); loadID = id
         loadingURL = standardized
         loading = true
-        let isApp = url.pathExtension.lowercased() == "app"
+        let ext = url.pathExtension.lowercased()
         Task {
             do {
                 let loaded: IconSource
-                if NativeIconImporter.handles(url) {
+                if ext == "icon" {
+                    loaded = try await NativeIconImporter.loadComposer(url)
+                } else if NativeIconImporter.handles(url) {
                     loaded = try NativeIconImporter.load(url)
                 } else {
                     loaded = try await Task.detached(priority: .userInitiated) {
@@ -414,7 +428,7 @@ final class EditorModel {
                 source = loaded; filename = baseName.isEmpty ? "Icon" : baseName
                 folderUsesEmpty = false
                 undoManager?.removeAllActions(withTarget: self)
-                if isApp { folderValues = styledFolder(.appLogo) }
+                if ext == "app" || ext == "icon" { folderValues = styledFolder(.appLogo) }
                 loading = false; loadingURL = nil; output = nil
                 if mode == .folder {
                     ensureFolderBase()

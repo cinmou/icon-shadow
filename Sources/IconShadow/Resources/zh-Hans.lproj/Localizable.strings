@@ -53,10 +53,10 @@
 "Both versions use the same measured static outline and shadow. Glass materials are already baked into your artwork." = "两代使用相同的静态轮廓与阴影参数。玻璃材质保留自原图。";
 "Switch to Light Background" = "切换为浅色背景";
 "Switch to Dark Background" = "切换为深色背景";
-"Image or App" = "图片或应用";
-"Drop an Image or App" = "拖入图片或应用";
+"Image, App, or .icon" = "图片、应用或 .icon";
+"Drop an Image, App, or .icon" = "拖入图片、应用或 .icon";
 "Images or .app" = "图片或 .app 应用";
-"Open Image or App (⌘O)" = "打开图片或应用（⌘O）";
+"Open Image, App, or .icon (⌘O)" = "打开图片、应用或 .icon（⌘O）";
 "Choose a supported image or macOS application." = "请选择支持的图片或 macOS 应用。";
 "Could not apply the icon to this folder. Check folder permissions." = "无法为该文件夹设置图标，请检查文件夹权限。";
 "Mode" = "模式";
@@ -99,7 +99,7 @@
 "Use Symbol" = "使用此图标";
 "Show Paper Sheet" = "有文件（显示纸页）";
 "Show a white paper sheet tucked inside the folder, matching non-empty macOS folders." = "在文件夹内显示露出的白色纸页，还原 macOS 有文件时的外观。";
-"Drop Image or App" = "拖入图片或应用";
+"Drop Image, App, or .icon" = "拖入图片、应用或 .icon";
 "Reset" = "重置";
 "Scale" = "缩放";
 "X" = "水平";
@@ -152,3 +152,4 @@
 "This name is already in use." = "该名称已被使用。";
 "Drag to crop" = "拖动调整取景";
 "Crop" = "裁切";
+"Quick Look couldn’t preview this .icon file. Export a PNG from Icon Composer and open it here." = "系统无法预览这个 .icon 文件。请从 Icon Composer 导出 PNG 后再打开。";

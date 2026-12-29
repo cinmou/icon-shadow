@@ -1,10 +1,23 @@
 import AppKit
+import QuickLookThumbnailing
 import UniformTypeIdentifiers
 
 /// Uses Icon Services for applications and AppKit's native vector image decoders.
 /// Does not launch or modify the imported application.
 @MainActor
 public enum NativeIconImporter {
+    public static let composerType = UTType(importedAs: "com.apple.iconcomposer.icon", conformingTo: .package)
+
+    public nonisolated static func loadComposer(_ url: URL) async throws -> IconSource {
+        let access = url.startAccessingSecurityScopedResource()
+        defer { if access { url.stopAccessingSecurityScopedResource() } }
+        let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 512, height: 512),
+                                                   scale: 2, representationTypes: .thumbnail)
+        guard let preview = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request),
+              preview.type == .thumbnail else { throw IconError.composerPreviewUnavailable }
+        return try IconSource(image: preview.cgImage)
+    }
+
     public static var vectorTypes: [UTType] {
         [.svg, .pdf].filter { NSImage.imageTypes.contains($0.identifier) }
     }

@@ -6,9 +6,12 @@ import QuartzCore
 import CoreImage
 
 public enum IconError: LocalizedError {
+    case composerPreviewUnavailable
     case invalidImage, emptyImage, oversizedImage, renderingFailed, exportFailed(String), applyFailed
     public var errorDescription: String? {
         switch self {
+        case .composerPreviewUnavailable:
+            String(localized: "Quick Look couldn’t preview this .icon file. Export a PNG from Icon Composer and open it here.")
         case .invalidImage: String(localized: "Choose a supported image or macOS application.")
         case .emptyImage: String(localized: "This image is fully transparent.")
         case .oversizedImage: String(localized: "Use an image no larger than 8192 × 8192 pixels.")
