@@ -72,6 +72,6 @@ open 'build/Icon Shadow.app'
 
 工作流程、打包与渲染测量参考自 [macOSicons Icon Toolkit](https://macosicons.com/editor/toolkit)、[macicon](https://github.com/DarkRader/macicon) 与 [iccir 的 macOS 图标模板](https://gist.github.com/iccir/053ebec1ad3a53fad3dbfbf76743ea94)。
 
-## 许可
+## 许可协议
 
-[MIT](LICENSE)。
+代码采用 [MIT](LICENSE) 协议许可。
