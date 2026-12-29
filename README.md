@@ -37,11 +37,8 @@ Icon Shadow is a native macOS 14+ utility (Apple silicon & Intel) for crafting r
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/comparison-en.png" width="960" alt="App Icon mode: original and processed icons with live artwork and shadow controls" />
-</p>
-
-<p align="center">
-  <img src="docs/screenshots/folder-en.png" width="960" alt="Folder Icon mode: custom macOS folder icon with native Finder colours and App Logo badge" />
+  <img src="docs/screenshots/comparison-en.png" width="460" alt="App Icon mode: original and processed icons with live artwork and shadow controls" />
+  <img src="docs/screenshots/folder-en.png" width="460" alt="Folder Icon mode: custom macOS folder icon with native Finder colours and App Logo badge" />
 </p>
 
 ## Usage
