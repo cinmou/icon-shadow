@@ -69,6 +69,6 @@ Built with Swift 6, SwiftUI, AppKit, Core Graphics, Core Animation, Core Image, 
 
 Workflow, packaging, and rendering references from [macOSicons Icon Toolkit](https://macosicons.com/editor/toolkit), [macicon](https://github.com/DarkRader/macicon), and [iccir’s macOS icon templates](https://gist.github.com/iccir/053ebec1ad3a53fad3dbfbf76743ea94).
 
-## License
+## Licence
 
-[MIT](LICENSE).
+Code is licensed under [MIT](LICENSE).
