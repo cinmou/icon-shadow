@@ -54,9 +54,13 @@ public enum IconExporter {
 
     @MainActor
     public static func applyToFolder(_ image: CGImage, folderURL: URL) throws {
+        try applyToFolder(icns: icnsData(image), folderURL: folderURL)
+    }
+
+    @MainActor
+    static func applyToFolder(icns data: Data, folderURL: URL) throws {
         let access = folderURL.startAccessingSecurityScopedResource()
         defer { if access { folderURL.stopAccessingSecurityScopedResource() } }
-        let data = try icnsData(image)
         guard let nsImage = NSImage(data: data) else { throw IconError.renderingFailed }
         guard NSWorkspace.shared.setIcon(nsImage, forFile: folderURL.path, options: []) else {
             throw IconError.applyFailed

@@ -1,5 +1,8 @@
 "Open…" = "打开…";
 "Export ICNS…" = "导出 ICNS…";
+"Copy PNG" = "复制 PNG";
+"PNG copied to clipboard" = "已将 PNG 复制到剪贴板";
+"Could not copy PNG." = "无法复制 PNG。";
 "Export PNG…" = "导出 PNG…";
 "Export ICNS" = "导出 ICNS";
 "PNG or ICNS" = "PNG 或 ICNS";

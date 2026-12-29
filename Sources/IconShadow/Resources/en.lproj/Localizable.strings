@@ -1,5 +1,8 @@
 "Open…" = "Open…";
 "Export ICNS…" = "Export ICNS…";
+"Copy PNG" = "Copy PNG";
+"PNG copied to clipboard" = "PNG copied to clipboard";
+"Could not copy PNG." = "Could not copy PNG.";
 "Export PNG…" = "Export PNG…";
 "Export ICNS" = "Export ICNS";
 "PNG or ICNS" = "PNG or ICNS";

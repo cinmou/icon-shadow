@@ -37,7 +37,7 @@ Open the release DMG and drag **Icon Shadow** into **Applications**. Launch it f
 
 1. Drop an image or `.app` into the window, or choose **File → Open…** (`⌘O`).
 2. Use the default preset or adjust the artwork and shadow in the inspector.
-3. Choose **Export PNG…** (`⇧⌘E`) or **Export ICNS…** (`⌘E`) at the bottom of the right-hand panel. Both formats are also available from the File menu.
+3. Choose **Export PNG…** (`⇧⌘E`) or **Export ICNS…** (`⌘E`) at the bottom of the right-hand panel. To paste the processed icon into another app, choose **File → Copy PNG** (`⇧⌘C`) for a 1024 × 1024 image.
 
 Click the moon/sun button in the toolbar to switch the preview background directly. Animated images use their first frame and PDFs use their first page. SVG/PDF artwork is rasterized to fit a 1024 px longest edge, preserving its proportions and transparency. Additional codecs, including AVIF and camera RAW, depend on the installed macOS decoders; raster inputs retain the 8192 px per-edge limit. Dropping an app reads its Finder icon without launching or modifying the app.
 
