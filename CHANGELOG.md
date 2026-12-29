@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5 — 2026-12-30
+
+- Import Icon Composer `.icon` packages as flattened images when Quick Look can preview them.
+- Drag rectangular images within a square crop and preview adjustments at 16, 32, 64 and 128 pt.
+- Undo and redo adjustments, save separate presets for app and folder icons, and copy the 1024 × 1024 PNG with ⇧⌘C.
+- Fix embossing for very thin images and report errors when Finder drops cannot be read.
+
 ## 1.4.0 — 2026-11-30
 
 - Add clickable Privacy Policy and Technical Support links to the standard About panel and Help menu, with `Copyright © 2026 Ruhongyi Liu`.
