@@ -109,7 +109,7 @@ public struct FolderSettings: Equatable, Codable, Sendable {
     public var embossThreshold: Double = 0.50
     /// Contact shadow opacity for unshadowed artwork in App Logo mode (0...0.6, default 0.22).
     public var badgeShadowOpacity: Double = 0.22
-    /// Clip full-bleed square artwork to macOS continuous corners in App Logo mode.
+    /// Clip artwork to macOS continuous corners in App Logo mode.
     public var roundLogoCorners: Bool = false
     public var trimTransparentEdges: Bool = true
 
@@ -863,14 +863,7 @@ public enum FolderIconRenderer {
         let layerCtx = try IconRenderer.context(size)
         layerCtx.scaleBy(x: ratio, y: ratio)
         if settings.roundLogoCorners {
-            let side = max(contentRect.width, contentRect.height)
-            let tile = CGRect(
-                x: contentRect.midX - side / 2.0,
-                y: contentRect.midY - side / 2.0,
-                width: side,
-                height: side
-            )
-            let mask = try IconRenderer.maskImage(in: tile, size: size)
+            let mask = try IconRenderer.maskImage(in: contentRect, size: size)
             layerCtx.clip(to: fullRect, mask: mask)
         }
         layerCtx.draw(source.image, in: artworkRect)
@@ -1307,8 +1300,9 @@ public enum FolderIconRenderer {
 
         let sampleInsetX = max(2, Int(bw * (source.hasRoundedPlateCorners ? 0.12 : 0.02)))
         let sampleBand = max(2, Int(bw * 0.04))
-        let sampleMinY = min(maxY, minY + max(2, Int(bh * (source.hasRoundedPlateCorners ? 0.12 : 0.02))))
-        let sampleMaxY = max(minY, maxY - max(2, Int(bh * (source.hasRoundedPlateCorners ? 0.12 : 0.02))))
+        let sampleInsetY = min((maxY - minY) / 2, max(2, Int(bh * (source.hasRoundedPlateCorners ? 0.12 : 0.02))))
+        let sampleMinY = minY + sampleInsetY
+        let sampleMaxY = maxY - sampleInsetY
 
         var rowBG = [(r: Double, g: Double, b: Double, valid: Bool)](repeating: (0, 0, 0, false), count: h)
         var fallbackR = 0.0, fallbackG = 0.0, fallbackB = 0.0

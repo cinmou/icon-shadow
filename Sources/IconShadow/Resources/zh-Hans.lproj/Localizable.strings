@@ -88,7 +88,7 @@
 "Emboss Depth" = "浮雕深度";
 "Logo Shadow" = "徽标阴影";
 "Round Logo Corners" = "应用圆角裁切";
-"Clip square artwork with native continuous corners." = "将方形图稿按系统连续圆角裁切。";
+"Clip artwork with native continuous corners." = "将图稿按系统连续圆角裁切。";
 "Drop an image or .app, or choose a built-in SF Symbol." = "可拖入图片或 .app，或直接选用内置 SF Symbols 图标。";
 "Apply to Folder…" = "应用到文件夹…";
 "Apply Icon" = "应用图标";

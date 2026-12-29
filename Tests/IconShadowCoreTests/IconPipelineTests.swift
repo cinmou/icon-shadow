@@ -83,6 +83,43 @@ final class IconPipelineTests: XCTestCase {
         XCTAssertEqual(bytes[(512 * masked.bytesPerRow) + 512 * 4 + 3], 255)
     }
 
+    func testRectangularPNGArtwork() async throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).png")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let ctx = try IconRenderer.context(256)
+        ctx.setFillColor(CGColor(gray: 1, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: 256, height: 256))
+        let image = try XCTUnwrap(ctx.makeImage())
+        let base = try await FolderIconRenderer.prepareSystemFolderBase()
+        for (width, height) in [(256, 128), (128, 256), (256, 2), (256, 4)] {
+            let rect = CGRect(x: 0, y: 0, width: width, height: height)
+            try IconExporter.exportPNG(XCTUnwrap(image.cropping(to: rect)), to: url)
+            let source = try IconRenderer.load(url)
+            XCTAssertEqual(source.artworkBounds, rect)
+            let silhouette = try FolderIconRenderer.embossSilhouette(from: source)
+            XCTAssertEqual(try IconRenderer.alphaBounds(silhouette), rect)
+            guard height > 4 else { continue }
+
+            var settings = IconSettings()
+            settings.shadowOpacity = 0
+            let output = try IconRenderer.render(source, settings: settings)
+            let bounds = try IconRenderer.alphaBounds(output)
+            XCTAssertEqual(bounds.midX, 512, accuracy: 1)
+            XCTAssertEqual(bounds.midY, 512, accuracy: 1)
+            XCTAssertEqual(bounds.width / bounds.height, rect.width / rect.height, accuracy: 0.01)
+            let bytes = try XCTUnwrap(output.dataProvider?.data) as Data
+            let corner = (Int(bounds.minY) + 5) * output.bytesPerRow + (Int(bounds.minX) + 5) * 4
+            XCTAssertEqual(bytes[corner + 3], 0)
+
+            var folder = FolderSettings.defaults(for: .appLogo)
+            folder.roundLogoCorners = true
+            let logo = try FolderIconRenderer.render(source: source, base: base, settings: folder)
+            folder.roundLogoCorners = false
+            let plain = try FolderIconRenderer.render(source: source, base: base, settings: folder)
+            XCTAssertNotEqual(try IconRenderer.pngData(logo), try IconRenderer.pngData(plain))
+        }
+    }
+
     func testNativeRasterFormatsAndOrientation() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

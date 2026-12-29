@@ -448,7 +448,7 @@ struct ContentView: View {
                     parameter("Shadow", value: $model.folderSettings.badgeShadowOpacity, range: 0...0.6, defaultValue: 0.22, unit: "%", multiplier: 100)
                 }
                 Toggle("Round Corners", isOn: $model.folderSettings.roundLogoCorners)
-                    .help("Clip square artwork with native continuous corners.")
+                    .help("Clip artwork with native continuous corners.")
             }
         }
     }

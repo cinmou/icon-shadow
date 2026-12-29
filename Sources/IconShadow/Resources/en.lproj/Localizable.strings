@@ -88,7 +88,7 @@
 "Emboss Depth" = "Emboss Depth";
 "Logo Shadow" = "Logo Shadow";
 "Round Logo Corners" = "Round Logo Corners";
-"Clip square artwork with native continuous corners." = "Clip square artwork with native continuous corners.";
+"Clip artwork with native continuous corners." = "Clip artwork with native continuous corners.";
 "Drop an image or .app, or choose a built-in SF Symbol." = "Drop an image or .app, or choose a built-in SF Symbol.";
 "Apply to Folder…" = "Apply to Folder…";
 "Apply Icon" = "Apply Icon";

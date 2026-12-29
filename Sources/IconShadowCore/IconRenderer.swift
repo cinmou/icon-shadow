@@ -234,7 +234,7 @@ public enum IconRenderer {
     }
 
     /// Native continuous corners; the radius is a measured approximation of the system mask.
-    public static func maskImage(in rect: CGRect, size: Int = 1024, cornerRadiusFraction: Double = 54.0 / 208) throws -> CGImage {
+    public static func maskImage(in rect: CGRect, size: Int = 1024, cornerRadiusFraction: Double? = nil) throws -> CGImage {
         let ctx = try context(size)
         let ratio = Double(size) / 1024
         ctx.scaleBy(x: ratio, y: ratio)
@@ -242,7 +242,7 @@ public enum IconRenderer {
         let layer = CALayer()
         layer.bounds = CGRect(origin: .zero, size: rect.size)
         layer.backgroundColor = CGColor(gray: 1, alpha: 1)
-        layer.cornerRadius = rect.width * cornerRadiusFraction
+        layer.cornerRadius = cornerRadiusFraction.map { rect.width * $0 } ?? min(rect.width, rect.height) * (54.0 / 208)
         layer.cornerCurve = .continuous
         layer.render(in: ctx)
         guard let image = ctx.makeImage() else { throw IconError.renderingFailed }
@@ -271,9 +271,7 @@ public enum IconRenderer {
         let layerContext = try context(size)
         layerContext.scaleBy(x: ratio, y: ratio)
         if settings.fitToMask {
-            let tile = CGRect(x: 512 + settings.horizontal - edge / 2,
-                              y: 512 - settings.vertical - edge / 2, width: edge, height: edge)
-            let nativeMask = try maskImage(in: tile, size: size)
+            let nativeMask = try maskImage(in: content, size: size)
             layerContext.clip(to: CGRect(x: 0, y: 0, width: 1024, height: 1024), mask: nativeMask)
         }
         layerContext.draw(source.image, in: artwork)
