@@ -28,12 +28,12 @@ The script refuses to overwrite an existing final DMG. A failed notarization is 
 ## Verify the final artifact
 
 ```sh
-xcrun stapler validate 'build/release/1.0.0/Icon Shadow.app'
-xcrun stapler validate build/release/1.0.0/IconShadow-1.0.0.dmg
-spctl --assess --type execute --verbose=2 'build/release/1.0.0/Icon Shadow.app'
+xcrun stapler validate 'build/release/<version>/Icon Shadow.app'
+xcrun stapler validate build/release/<version>/IconShadow-<version>.dmg
+spctl --assess --type execute --verbose=2 'build/release/<version>/Icon Shadow.app'
 spctl --assess --type open --context context:primary-signature --verbose=2 \
-  build/release/1.0.0/IconShadow-1.0.0.dmg
-cd build/release/1.0.0
+  build/release/<version>/IconShadow-<version>.dmg
+cd build/release/<version>
 shasum -a 256 -c SHA256SUMS.txt
 ```
 

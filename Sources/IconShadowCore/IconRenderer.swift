@@ -57,7 +57,7 @@ public struct IconSource: Sendable {
     /// Fully translucent artwork falls back to the visible-alpha bounds.
     public let artworkBounds: CGRect
     /// True when the artwork fills most of its bounds opaquely (e.g. `.app` plates or flat photos),
-    /// rather than being a transparent silhouette, SVG logo, or SF Symbol.
+    /// rather than being a transparent silhouette or SVG logo.
     public let isOpaqueTile: Bool
     /// True when an opaque tile has transparent rounded corners inside `artworkBounds` (characteristic of macOS `.app` icons).
     public let hasRoundedPlateCorners: Bool

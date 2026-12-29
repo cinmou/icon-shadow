@@ -173,6 +173,16 @@ struct ContentView: View {
                                         .gesture(DragGesture(minimumDistance: 2)
                                             .onChanged { model.dragCrop($0.translation, edge: edge) }
                                             .onEnded { _ in model.endCrop() })
+                                        .accessibilityElement(children: .combine)
+                                        .accessibilityLabel(model.cropTravel != .zero ? Text("Drag to crop") : Text("Processed"))
+                                        .accessibilityAdjustableAction { direction in
+                                            guard model.cropTravel != .zero else { return }
+                                            switch direction {
+                                            case .increment: model.stepCrop(0.1)
+                                            case .decrement: model.stepCrop(-0.1)
+                                            @unknown default: break
+                                            }
+                                        }
                                 }
                             }.padding(20)
                         } else {
@@ -206,7 +216,7 @@ struct ContentView: View {
                 }
                 Text(model.status).lineLimit(1).truncationMode(.middle)
                 Spacer()
-                if model.hasCanvasContent { Text("1024 × 1024").monospacedDigit() }
+                if model.hasCanvasContent { Text(verbatim: "1024 × 1024").monospacedDigit() }
             }.font(.caption).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.vertical, 8)
         }
         .navigationTitle("Icon Shadow")

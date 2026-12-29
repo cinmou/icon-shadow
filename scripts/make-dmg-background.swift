@@ -5,7 +5,7 @@ guard CommandLine.arguments.count == 3 else {
     fputs("Usage: make-dmg-background.swift output.png version\n", stderr)
     exit(1)
 }
-// Match MicaGo: 660 × 420 points, with an explicit 2× Retina bitmap.
+// 660 × 420 points with an explicit 2× Retina bitmap.
 let width = 660, height = 420
 let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width * 2,
     pixelsHigh: height * 2, bitsPerSample: 8, samplesPerPixel: 4,

@@ -993,7 +993,7 @@ public enum FolderIconRenderer {
     private static let scoreCache = OSAllocatedUnfairLock(initialState: [(key: ScoreCacheKey, map: EmbossScoreMap)]())
 
     /// Returns a clean alpha silhouette for embossing controlled by `threshold` (0...1, default 0.50).
-    /// - Transparent artwork / SVGs / SF Symbols: automatically strips faint exterior drop shadows while keeping crisp edges.
+    /// - Transparent artwork and SVGs: automatically strips faint exterior drop shadows while keeping crisp edges.
     /// - Opaque tiles (`.app` icons or solid-background photos): insets inside rounded `.app` borders to remove exterior
     ///   shadows and rims, runs macOS 14+ Vision foreground subject extraction (cached per source image for instant slider
     ///   updates), and falls back to per-row edge-background separation for ultra-flat geometric tiles.
@@ -1017,7 +1017,7 @@ public enum FolderIconRenderer {
         }
         guard drawn else { throw IconError.renderingFailed }
 
-        // Transparent logos, SVGs, and SF Symbols already have a clean silhouette:
+        // Transparent logos and SVGs already have a clean silhouette:
         // automatically strip faint exterior drop shadows without requiring manual tuning.
         if !source.isOpaqueTile {
             let alphaLow = 0.14

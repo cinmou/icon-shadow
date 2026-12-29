@@ -471,6 +471,11 @@ final class EditorModel {
         updatePreview()
     }
 
+    func stepCrop(_ delta: CGFloat) {
+        guard cropTravel != .zero, let current = source?.cropPosition else { return }
+        moveCrop(to: min(1, max(0, current + delta)))
+    }
+
     private func registerCropUndo(_ position: CGFloat) {
         undoManager?.registerUndo(withTarget: self) { $0.moveCrop(to: position) }
         undoManager?.setActionName(String(localized: "Crop"))

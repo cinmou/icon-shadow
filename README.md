@@ -17,14 +17,12 @@ Drop in an image or a macOS application, adjust the icon’s size and shadow, an
 
 ## Features
 
-- Drop an Icon Composer `.icon` package to use its flattened Quick Look preview. If the system cannot preview it, export a PNG from Icon Composer first.
-- **App Icon mode:** Add calibrated macOS drop shadows, continuous-corner masking, and automatic transparent-edge trimming to images or `.app` icons.
-- **Folder Icon mode:** Create custom macOS folder icons with full-color **App Logo** badges (calibrated to Apple's `480 px` / `47%` ratio) or native 3-layer **Embossed** glyphs with macOS Vision smart subject cutouts from any image or `.app`.
+- **App Icon mode:** Add calibrated macOS drop shadows, continuous-corner masking, and automatic transparent-edge trimming to images, `.app` bundles, or Icon Composer `.icon` packages.
+- **Folder Icon mode:** Create custom macOS folder icons with full-color **App Logo** badges (calibrated to Apple's `480 px` / `47%` ratio) or native 3-layer **Embossed** glyphs with macOS Vision smart subject cutouts from any image, `.app`, or `.icon`.
 - **Native folder colors & paper sheet:** Pixel-exact Finder colors (Default, Red, Orange, Yellow, Green, Blue, Purple, Gray) rendered directly via `QLThumbnailGenerator`, a custom Color Wheel, and an optional white paper sheet matching non-empty macOS folders.
-- **Apply to Folder… (`⇧⌘A`):** Apply generated multi-resolution icons directly to any folder via the native folder picker, or export 1024 × 1024 PNG and multi-resolution ICNS.
-- Native image decoding: PNG, ICNS, JPEG, TIFF, HEIC, GIF, BMP, ICO, WebP and other Image I/O formats supported by your macOS version, plus native SVG/PDF rasterization.
-- Original/processed comparison, with Auto / Light / Dark preview backgrounds.
-- macOS 26 and macOS 27 presets, plus English and Simplified Chinese localization.
+- **Apply to Folder… (`⇧⌘A`):** Apply generated multi-resolution icons directly to any folder via the native folder picker, copy a 1024 × 1024 PNG (`⇧⌘C`), or export 1024 × 1024 PNG and multi-resolution ICNS.
+- **Native image & `.icon` decoding:** PNG, ICNS, JPEG, TIFF, HEIC, GIF, BMP, ICO, WebP and other Image I/O formats supported by your macOS version, native SVG/PDF rasterization, and flattened Quick Look previews of Icon Composer `.icon` packages (if Quick Look cannot preview a package, export a PNG from Icon Composer first).
+- **Live previews, undo & presets:** Original/processed comparison, 16 / 32 / 64 / 128 pt size preview strip, Auto / Light / Dark preview backgrounds, undo/redo, per-mode saved presets, macOS 26 and macOS 27 presets, and English / Simplified Chinese localization.
 
 ## Requirements
 
@@ -36,11 +34,11 @@ Install Icon Shadow from the Mac App Store ([United States](https://apps.apple.c
 
 ## Usage
 
-1. Drop an image or `.app` into the window, or choose **File → Open…** (`⌘O`).
+1. Drop an image, `.app`, or `.icon` package into the window, or choose **File → Open…** (`⌘O`).
 2. Use the default preset or adjust the artwork and shadow in the inspector.
-3. Choose **Export PNG…** (`⇧⌘E`) or **Export ICNS…** (`⌘E`) at the bottom of the right-hand panel. To paste the processed icon into another app, choose **File → Copy PNG** (`⇧⌘C`) for a 1024 × 1024 image.
+3. Choose **PNG…** (`⇧⌘E`) or **ICNS…** (`⌘E`) at the bottom of the right-hand panel (or **File → Export PNG…** / **Export ICNS…**). To paste the processed icon into another app, choose **File → Copy PNG** (`⇧⌘C`) for a 1024 × 1024 image.
 
-Rectangular images start with a centered square crop. Drag the processed preview horizontally for landscape images or vertically for portraits to reframe. Click the moon/sun button in the toolbar to switch the preview background. Animated images use their first frame and PDFs use their first page. SVG/PDF artwork is rasterized to fit a 1024 px longest edge, preserving its proportions and transparency. Additional codecs, including AVIF and camera RAW, depend on the installed macOS decoders; raster inputs retain the 8192 px per-edge limit. Dropping an app reads its Finder icon without launching or modifying the app.
+Rectangular images start with a centered square crop. Drag the processed preview horizontally for landscape images or vertically for portraits to reframe. Click the background button in the toolbar to cycle between Auto, Light, and Dark preview backgrounds. Animated images use their first frame and PDFs use their first page. SVG/PDF artwork is rasterized to fit a 1024 px longest edge, preserving its proportions and transparency. Additional codecs, including AVIF and camera RAW, depend on the installed macOS decoders; raster inputs retain the 8192 px per-edge limit. Dropping an app reads its Finder icon without launching or modifying the app.
 
 Export uses the source filename with the selected extension. During slider dragging, a lighter preview keeps updates responsive; releasing the slider restores the full 1024 px preview, and exports always render at 1024 × 1024.
 
@@ -52,7 +50,7 @@ Protected system applications may reject custom icons. Icon Shadow exports icon 
 
 The macOS 26 and 27 presets currently share the same exterior-shadow settings, calibrated against exported system icons: 824 px artwork on a 1024 px canvas, black at 25% opacity, a 15 px Gaussian blur and an 8 px downward offset. These settings reproduce a static silhouette and shadow; glass materials and internal lighting remain part of your source artwork.
 
-If your source already has a shadow, set **Shadow Opacity** to zero to avoid adding another one. To preserve an already finished icon's canvas, also disable **Trim Transparent Edges** and **Fit to Mask**, set scale to 100%, and keep both positions at zero. An existing shadow cannot be separated reliably from flattened artwork. Enlarging a low-resolution source does not recover missing detail.
+If your source already has a shadow, set **Opacity** (under **Shadow**) to 0 to avoid adding another one. To preserve an already finished icon's canvas, also disable **Trim Edges** and **Round Mask**, set **Scale** to 100%, and keep **X** and **Y** at 0. An existing shadow cannot be separated reliably from flattened artwork. Enlarging a low-resolution source does not recover missing detail.
 
 ## Build from source
 
