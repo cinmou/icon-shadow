@@ -64,6 +64,18 @@ private struct SavedPreferences: Codable {
     }
 }
 
+enum EditorParameters: Codable, Equatable {
+    case app(IconSettings, IconPreset)
+    case folder(FolderSettings)
+
+    var mode: EditorMode {
+        switch self {
+        case .app: .appIcon
+        case .folder: .folder
+        }
+    }
+}
+
 @MainActor @Observable
 final class EditorModel {
     static let defaultPreset: IconPreset = IconPreset.defaultForCurrentOS
@@ -74,10 +86,65 @@ final class EditorModel {
     var source: IconSource?
     var output: CGImage?
     var filename = ""
-    var settings = IconSettings()
-    var preset: IconPreset = EditorModel.defaultPreset
+    private var appValues = IconSettings()
+    private var folderValues = FolderSettings()
+    private(set) var preset = EditorModel.defaultPreset
+    var settings: IconSettings {
+        get { appValues }
+        set { if newValue != appValues { apply(.app(newValue, .custom)) } }
+    }
+    var folderSettings: FolderSettings {
+        get { folderValues }
+        set { apply(.folder(newValue)) }
+    }
 
-    var folderSettings = FolderSettings()
+    @ObservationIgnored weak var undoManager: UndoManager?
+    private var dragStart: EditorParameters?
+    private static let libraryKey = "IconShadow.presets.v1"
+    private var library: [String: [String: EditorParameters]] = [:]
+
+    var presets: [String: EditorParameters] { library[mode.rawValue] ?? [:] }
+
+    func savePreset(named name: String) {
+        library[mode.rawValue, default: [:]][name] = parameters
+        persistLibrary()
+    }
+
+    func deletePreset(named name: String) {
+        library[mode.rawValue]?[name] = nil
+        persistLibrary()
+    }
+
+    private func persistLibrary() {
+        defaults.set(try? JSONEncoder().encode(library), forKey: Self.libraryKey)
+    }
+
+    private var parameters: EditorParameters {
+        mode == .appIcon ? .app(settings, preset) : .folder(folderSettings)
+    }
+
+    private func registerUndo(_ previous: EditorParameters) {
+        undoManager?.registerUndo(withTarget: self) { editor in
+            editor.switchMode(previous.mode)
+            editor.apply(previous)
+        }
+        undoManager?.setActionName(String(localized: "Adjustments"))
+    }
+
+    func apply(_ values: EditorParameters) {
+        guard values.mode == mode, values != parameters else { return }
+        if !isAdjusting { registerUndo(parameters) }
+        switch values {
+        case let .app(settings, preset):
+            appValues = settings
+            self.preset = preset
+        case let .folder(settings):
+            folderValues = settings
+        }
+        if !isAdjusting { savePreferences() }
+        updatePreview()
+    }
+
     var folderBase: FolderBaseMetrics?
     var folderUsesEmpty = false
 
@@ -93,29 +160,29 @@ final class EditorModel {
     private var isAdjusting = false
     private var activeFilePanel: NSSavePanel?
     private let defaults: UserDefaults
-    private var isRestoring = false
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        if let data = defaults.data(forKey: Self.libraryKey) {
+            library = (try? JSONDecoder().decode([String: [String: EditorParameters]].self, from: data)) ?? [:]
+        }
         restorePreferences()
     }
 
     private func restorePreferences() {
-        isRestoring = true
-        defer { isRestoring = false }
         if let data = defaults.data(forKey: Self.preferencesKey),
            let saved = try? JSONDecoder().decode(SavedPreferences.self, from: data) {
             mode = saved.mode
             canvasAppearance = saved.canvasAppearance
             preset = saved.preset
-            settings = saved.settings
-            folderSettings = saved.folderSettings
-            if folderSettings.colorPreset == .pink || folderSettings.colorPreset == .skyBlue {
-                if let rgb = folderSettings.colorPreset.targetRGB {
-                    folderSettings.customColor = rgb
-                    folderSettings.colorPreset = .custom
+            appValues = saved.settings
+            folderValues = saved.folderSettings
+            if folderValues.colorPreset == .pink || folderValues.colorPreset == .skyBlue {
+                if let rgb = folderValues.colorPreset.targetRGB {
+                    folderValues.customColor = rgb
+                    folderValues.colorPreset = .custom
                 } else {
-                    folderSettings.colorPreset = .systemDefault
+                    folderValues.colorPreset = .systemDefault
                 }
             }
             folderUsesEmpty = saved.folderUsesEmpty
@@ -127,8 +194,7 @@ final class EditorModel {
         }
     }
 
-    func savePreferences() {
-        guard !isRestoring else { return }
+    private func savePreferences() {
         var saved = SavedPreferences()
         saved.mode = mode
         saved.canvasAppearance = canvasAppearance
@@ -156,6 +222,7 @@ final class EditorModel {
 
     func clearImage() {
         guard canClearImage else { return }
+        undoManager?.removeAllActions(withTarget: self)
         loadID = UUID()
         switch mode {
         case .appIcon:
@@ -205,6 +272,7 @@ final class EditorModel {
 
     func switchMode(_ newMode: EditorMode) {
         guard mode != newMode else { return }
+        setAdjusting(false)
         mode = newMode
         if newMode == .folder {
             ensureFolderBase()
@@ -232,24 +300,24 @@ final class EditorModel {
     }
 
     func applyPreset(_ value: IconPreset) {
-        preset = value
-        if value != .custom { settings = IconSettings() }
-        savePreferences()
+        if value != .custom { apply(.app(IconSettings(), value)) }
     }
 
     func reset() {
-        if preset == .custom { preset = Self.defaultPreset }
-        settings = IconSettings()
-        savePreferences()
+        applyPreset(preset == .custom ? Self.defaultPreset : preset)
     }
 
-    func setFolderStyle(_ newStyle: FolderStyle) {
-        let oldStyle = folderSettings.style
-        guard oldStyle != newStyle else { return }
-        if folderSettings.scale == FolderSettings.defaultScale(for: oldStyle) {
-            folderSettings.scale = FolderSettings.defaultScale(for: newStyle)
+    private func styledFolder(_ style: FolderStyle) -> FolderSettings {
+        var values = folderSettings
+        if values.scale == FolderSettings.defaultScale(for: values.style) {
+            values.scale = FolderSettings.defaultScale(for: style)
         }
-        folderSettings.style = newStyle
+        values.style = style
+        return values
+    }
+
+    func setFolderStyle(_ style: FolderStyle) {
+        folderSettings = styledFolder(style)
     }
 
     func resetFolderSettings() {
@@ -341,7 +409,8 @@ final class EditorModel {
                 let baseName = url.deletingPathExtension().lastPathComponent
                 source = loaded; filename = baseName.isEmpty ? "Icon" : baseName
                 folderUsesEmpty = false
-                if isApp { setFolderStyle(.appLogo) }
+                undoManager?.removeAllActions(withTarget: self)
+                if isApp { folderValues = styledFolder(.appLogo) }
                 loading = false; loadingURL = nil; output = nil
                 if mode == .folder {
                     ensureFolderBase()
@@ -362,6 +431,15 @@ final class EditorModel {
     func setAdjusting(_ value: Bool) {
         guard isAdjusting != value else { return }
         isAdjusting = value
+        if value {
+            dragStart = parameters
+        } else {
+            if let dragStart, dragStart != parameters {
+                registerUndo(dragStart)
+                savePreferences()
+            }
+            dragStart = nil
+        }
         updatePreview()
     }
 

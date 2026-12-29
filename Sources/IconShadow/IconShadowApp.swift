@@ -141,6 +141,8 @@ struct IconShadowApp: App {
 struct ContentView: View {
     @Bindable var model: EditorModel
     @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.undoManager) private var undoManager
+    @State private var showSizes = true
     @State private var comparison = false
     @State private var targeted = false
     @State private var colorPanelBridge = FolderColorPanelBridge()
@@ -155,38 +157,42 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            GeometryReader { geo in
-                ZStack {
-                    (isDarkCanvas ? Color(white: 0.14) : Color(white: 0.92))
-                    if model.hasCanvasContent {
-                        HStack(spacing: 0) {
-                            if comparison, let original = model.comparisonOriginal {
-                                preview(original, label: "Original", edge: previewEdge(geo.size))
+            VStack(spacing: 0) {
+                GeometryReader { geo in
+                    ZStack {
+                        Color.clear
+                        if model.hasCanvasContent {
+                            HStack(spacing: 0) {
+                                if comparison, let original = model.comparisonOriginal {
+                                    preview(original, label: "Original", edge: previewEdge(geo.size))
+                                }
+                                if let output = model.output {
+                                    preview(output, label: "Processed", edge: previewEdge(geo.size))
+                                }
+                            }.padding(20)
+                        } else {
+                            ContentUnavailableView {
+                                Label("Drop Image or App", systemImage: "square.dashed")
+                            } actions: {
+                                Button("Open…") { model.open() }.keyboardShortcut("o")
                             }
-                            if let output = model.output {
-                                preview(output, label: "Processed", edge: previewEdge(geo.size))
-                            }
-                        }.padding(20)
-                    } else {
-                        ContentUnavailableView {
-                            Label("Drop Image or App", systemImage: "square.dashed")
-                        } actions: {
-                            Button("Open…") { model.open() }.keyboardShortcut("o")
+                        }
+                        if targeted {
+                            Rectangle().stroke(.tint, lineWidth: 4)
+                                .background(.tint.opacity(0.08)).allowsHitTesting(false)
+                        }
+                        if model.loading {
+                            ProgressView("Opening…").padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
                         }
                     }
-                    if targeted {
-                        Rectangle().stroke(.tint, lineWidth: 4)
-                            .background(.tint.opacity(0.08)).allowsHitTesting(false)
-                    }
-                    if model.loading {
-                        ProgressView("Opening…").padding(20).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
-                    }
+                    .clipped()
                 }
-                .clipped()
-                // The canvas has its own background independent of the window's
-                // appearance. Resolve semantic text/control colors in that scheme.
-                .environment(\.colorScheme, isDarkCanvas ? .dark : .light)
+                if showSizes, let output = model.output {
+                    SizePreview(image: output)
+                }
             }
+            .background(isDarkCanvas ? Color(white: 0.14) : Color(white: 0.92))
+            .environment(\.colorScheme, isDarkCanvas ? .dark : .light)
             Divider()
             HStack(spacing: 8) {
                 if model.rendering { ProgressView().controlSize(.mini) }
@@ -225,6 +231,13 @@ struct ContentView: View {
                 .fixedSize()
             }
             ToolbarItem(placement: .primaryAction) {
+                Toggle(isOn: $showSizes) { Label("Size Preview", systemImage: "square.on.square") }
+                    .help("Size Preview")
+                    .toggleStyle(.button)
+                    .labelStyle(.iconOnly)
+                    .disabled(model.output == nil)
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Toggle(isOn: $comparison) { Label("Compare", systemImage: "rectangle.split.2x1") }
                     .help("Compare the original and processed icon").disabled(!model.canCompare)
                     .toggleStyle(.button)
@@ -247,15 +260,8 @@ struct ContentView: View {
         .onChange(of: model.canCompare) {
             if !model.canCompare { comparison = false }
         }
-        .onChange(of: model.settings) {
-            if model.settings != IconSettings() { model.preset = .custom }
-            model.savePreferences()
-            if model.mode == .appIcon { model.updatePreview() }
-        }
-        .onChange(of: model.folderSettings) {
-            model.savePreferences()
-            if model.mode == .folder { model.updatePreview() }
-        }
+        .onChange(of: undoManager, initial: true) { model.undoManager = undoManager }
+        .onChange(of: model.mode) { colorPanelBridge.unbind() }
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first(where: \.isFileURL) else { return false }
             model.load(url)
@@ -315,6 +321,7 @@ struct ContentView: View {
             HStack {
                 Text("Preset")
                 Spacer()
+                PresetMenu(model: model)
                 Button("Reset") { model.reset() }
                     .buttonStyle(.borderless)
                     .controlSize(.small)
@@ -415,6 +422,7 @@ struct ContentView: View {
             HStack {
                 Text("Appearance")
                 Spacer()
+                PresetMenu(model: model)
                 Button("Reset") { model.resetFolderSettings() }
                     .buttonStyle(.borderless)
                     .controlSize(.small)
@@ -492,6 +500,7 @@ private final class FolderColorPanelBridge: NSObject {
         self.onSelect = onSelect
         let panel = NSColorPanel.shared
         panel.showsAlpha = false
+        panel.isContinuous = false
         isSyncing = true
         panel.color = NSColor(srgbRed: initial.red, green: initial.green, blue: initial.blue, alpha: 1)
         isSyncing = false
