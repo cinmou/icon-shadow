@@ -32,7 +32,7 @@ macOS 14 or later. Supports Apple silicon and Intel Macs.
 
 ## Installation
 
-Open the release DMG and drag **Icon Shadow** into **Applications**. Launch it from Applications.
+Install Icon Shadow from the Mac App Store ([United States](https://apps.apple.com/us/app/icon-shadow-custom-icons/id6840813791) · [China mainland](https://apps.apple.com/cn/app/id6840813791)), or [download the DMG from GitHub](https://github.com/cinmou/icon-shadow/releases/latest) and drag **Icon Shadow** into **Applications**.
 
 ## Usage
 

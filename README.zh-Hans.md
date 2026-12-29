@@ -32,7 +32,7 @@ macOS 14 或更新版本，支持 Apple silicon 和 Intel Mac。
 
 ## 安装
 
-打开正式版 DMG，将 **Icon Shadow** 拖入 **Applications（应用程序）**，然后从应用程序文件夹启动。
+从 [Mac App Store](https://apps.apple.com/cn/app/id6840813791) 安装，或从 [GitHub 下载 DMG](https://github.com/cinmou/icon-shadow/releases/latest)，打开后将 **Icon Shadow** 拖入 **应用程序**。
 
 ## 使用
 
