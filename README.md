@@ -1,9 +1,27 @@
+<p align="center">
+  <img src="Artwork/Preview.png" alt="Icon Shadow" width="120" />
+</p>
+
 <div align="center">
-  <img src="Artwork/Preview.png" width="128" height="128" alt="Icon Shadow icon">
-  <h1>Icon Shadow</h1>
-  <p>A native macOS utility for adding shadows and padding to replacement app icons.</p>
-  <p>English · <a href="README.zh-Hans.md">简体中文</a></p>
+
+# Icon Shadow
+
+**English** · [简体中文](README.zh-Hans.md)
+
+*A native macOS utility for adding shadows and padding to replacement app icons.*
+
+[![Releases](https://img.shields.io/badge/Releases-007AFF?style=for-the-badge)](https://github.com/cinmou/icon-shadow/releases/latest)
+[![Changelog](https://img.shields.io/badge/Changelog-31A24C?style=for-the-badge)](CHANGELOG.md)
+[![Privacy](https://img.shields.io/badge/Privacy-0A1317?style=for-the-badge)](https://quaint-windscreen-5b3.notion.site/Privacy-Policy-for-Icon-Shadow-428474154efe80f7a7b5cac3da7ef3bc)
+[![Support](https://img.shields.io/badge/Support-5D6C7B?style=for-the-badge)](https://quaint-windscreen-5b3.notion.site/Technical-Support-for-Icon-Shadow-428474154efe80efbc69f846f0c8ce73)
+
 </div>
+
+<p align="center">
+  <a href="https://apps.apple.com/us/app/icon-shadow-custom-icons/id6840813791">
+    <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download on the App Store" height="56" />
+  </a>
+</p>
 
 Drop in an image or a macOS application, adjust the icon’s size and shadow, and export an ICNS ready to use in Finder. Icon Shadow runs locally and does not upload your artwork.
 

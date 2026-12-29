@@ -1,9 +1,27 @@
+<p align="center">
+  <img src="Artwork/Preview.png" alt="Icon Shadow" width="120" />
+</p>
+
 <div align="center">
-  <img src="Artwork/Preview.png" width="128" height="128" alt="Icon Shadow 图标">
-  <h1>Icon Shadow</h1>
-  <p>为替换用的 macOS 应用图标添加阴影并调整透明边距。</p>
-  <p><a href="README.md">English</a> · 简体中文</p>
+
+# Icon Shadow
+
+[English](README.md) · **简体中文**
+
+*为替换用的 macOS 应用图标添加阴影并调整透明边距。*
+
+[![Releases](https://img.shields.io/badge/Releases-007AFF?style=for-the-badge)](https://github.com/cinmou/icon-shadow/releases/latest)
+[![Changelog](https://img.shields.io/badge/Changelog-31A24C?style=for-the-badge)](CHANGELOG.md)
+[![Privacy](https://img.shields.io/badge/Privacy-0A1317?style=for-the-badge)](https://quaint-windscreen-5b3.notion.site/Privacy-Policy-for-Icon-Shadow-428474154efe80f7a7b5cac3da7ef3bc)
+[![Support](https://img.shields.io/badge/Support-5D6C7B?style=for-the-badge)](https://quaint-windscreen-5b3.notion.site/Technical-Support-for-Icon-Shadow-428474154efe80efbc69f846f0c8ce73)
+
 </div>
+
+<p align="center">
+  <a href="https://apps.apple.com/cn/app/id6840813791">
+    <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="在 App Store 下载" height="56" />
+  </a>
+</p>
 
 拖入图片或 macOS 应用，调整图标主体尺寸和阴影，再导出可用于 Finder 替换图标的 ICNS。所有图像处理都在本机完成，不会上传素材。
 
