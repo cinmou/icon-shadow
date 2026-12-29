@@ -2,10 +2,10 @@
 
 ## 1.5 — 2026-12-30
 
-- Import Icon Composer `.icon` packages as flattened images when Quick Look can preview them.
-- Drag rectangular images within a square crop and preview adjustments at 16, 32, 64 and 128 pt.
-- Undo and redo adjustments, save separate presets for app and folder icons, and copy the 1024 × 1024 PNG with ⇧⌘C.
-- Fix embossing for very thin images and report errors when Finder drops cannot be read.
+- Import Icon Composer `.icon` packages via flattened Quick Look previews.
+- Reframe rectangular images within a square crop (pointer drag and accessibility adjustments) and preview live at 16, 32, 64, and 128 pt.
+- Undo and redo adjustments (`⌘Z` / `⇧⌘Z`), save per-mode presets, and copy the 1024 × 1024 PNG (`⇧⌘C`).
+- Prevent crashes when embossing very thin images and report unreadable Finder drops.
 
 ## 1.4.0 — 2026-11-30
 
